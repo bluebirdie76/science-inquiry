@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0d6e5e" />
+<title>자유탐구 설계소 — 초등 과학 영재 자유탐구 계획서</title>
+<meta name="description" content="초등 과학 영재 학생이 자유탐구 5단계에 따라 계획서를 작성하고, 지도교사 피드백을 받아 docx 계획서로 내려받는 웹앱" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="icon" href="icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="자유탐구 설계소" />
+<meta name="mobile-web-app-capable" content="yes" />
+<!-- 파일을 수정할 때마다 아래 v= 숫자를 올려 주세요.
+     브라우저가 옛 파일을 계속 쓰는 것을 막습니다. (sw.js 의 CACHE 이름도 함께 올립니다.) -->
+<link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body>
+
+<div class="topbar">
+  <div class="row">
+    <button class="logo" id="goHome">
+      <span class="dot">🔬</span><span>자유탐구 설계소</span>
+    </button>
+    <div class="spacer"></div>
+    <div id="topProg" class="btnrow hidden" style="gap:8px;max-width:230px;flex:1">
+      <div class="prog"><i id="progBar"></i></div>
+      <span class="pct" id="progPct">0%</span>
+    </div>
+    <button class="sync hidden" id="syncBadge" title="공용 서버"></button>
+    <button class="btn btn-g btn-sm" id="btnTeacher">교사 모드</button>
+  </div>
+</div>
+
+<div class="app">
+  <div id="view"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js?v=3"></script>
+<script src="sample.js?v=3"></script>
+<script src="docx.js?v=3"></script>
+<script src="cloud.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>

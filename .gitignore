@@ -1,0 +1,13 @@
+# 검증용 임시 파일
+_verify_*.html
+
+# 운영체제가 만드는 파일
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 편집기
+.vscode/
+.idea/
+*.swp
+*~
