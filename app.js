@@ -73,9 +73,11 @@
     _timer: null,
     _pending: new Map(),
 
-    /* 저장 직후 곧바로 올리지 않고 조금 모아서 보냅니다(타자마다 요청하지 않도록). */
+    /* 저장 직후 곧바로 올리지 않고 조금 모아서 보냅니다(타자마다 요청하지 않도록).
+       예시 계획서는 올리지 않습니다. 학생마다 열어 볼 때 사본이 쌓여
+       선생님 목록이 예시로 뒤덮이기 때문입니다. */
     pushSoon(doc) {
-      if (!Cloud.configured()) return;
+      if (!Cloud.configured() || !doc || doc.sample) return;
       this._pending.set(doc.id, doc);
       clearTimeout(this._timer);
       this._timer = setTimeout(() => this.flush(), 1200);
