@@ -1,10 +1,10 @@
 /* 오프라인 지원.
    앱 파일은 network-first — 인터넷이 되면 항상 최신본을 받고,
    끊기면 캐시에 저장해 둔 마지막 판으로 동작합니다. */
-const CACHE = 'sci-inquiry-v4';
+const CACHE = 'sci-inquiry-v6';
 const ASSETS = [
-  './', './index.html', './styles.css?v=3', './data.js?v=3', './sample.js?v=3',
-  './docx.js?v=3', './cloud.js?v=3', './app.js?v=3',
+  './', './index.html', './styles.css?v=5', './data.js?v=5', './sample.js?v=5',
+  './docx.js?v=5', './cloud.js?v=5', './app.js?v=5',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'
 ];
 

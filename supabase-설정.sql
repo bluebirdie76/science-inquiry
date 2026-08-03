@@ -30,10 +30,13 @@ create index if not exists plans_class_idx on public.plans (class_code, updated_
 alter table public.plans enable row level security;
 
 -- 요청 헤더에서 학급 코드를 꺼냅니다. 헤더가 없으면 null 이라 어떤 행과도 맞지 않습니다.
+-- search_path 을 비워 고정합니다. 고정하지 않으면 호출자가 search_path 를 바꿔
+-- 다른 스키마의 같은 이름 함수를 타게 만들 여지가 있습니다(Supabase 보안 권고 0011).
 create or replace function public.req_class_code()
 returns text
 language sql
 stable
+set search_path = ''
 as $$
   select nullif(
     current_setting('request.headers', true)::json ->> 'x-class-code',

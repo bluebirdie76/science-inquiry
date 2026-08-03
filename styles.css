@@ -22,8 +22,10 @@ p{margin:0}
 
 /* ---------- 레이아웃 ---------- */
 .app{max-width:1120px;margin:0 auto;padding:0 14px 80px}
+/* .topbar 는 .app 바깥(body 바로 아래)에 있으므로 음수 여백을 주면 안 됩니다.
+   주면 화면보다 28px 넓어져 페이지 전체가 가로로 스크롤됩니다. */
 .topbar{position:sticky;top:0;z-index:30;background:rgba(238,245,243,.94);
-  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 -14px 16px;padding:10px 14px}
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 0 16px;padding:10px 14px}
 .topbar .row{display:flex;align-items:center;gap:10px;max-width:1120px;margin:0 auto}
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--brand);
   font-size:16px;letter-spacing:-.4px;cursor:pointer;background:none;border:0;padding:0}
@@ -41,6 +43,10 @@ p{margin:0}
 
 .layout{display:grid;grid-template-columns:236px 1fr;gap:18px;align-items:start}
 @media(max-width:820px){ .layout{grid-template-columns:1fr;gap:12px} }
+/* 그리드 칸은 기본값(min-width:auto)이면 내용보다 좁아지지 않습니다.
+   그러면 표의 min-width 가 칸을 밀어내 페이지 전체가 가로로 스크롤됩니다.
+   0 으로 낮춰 두어야 표가 자기 영역 안에서만 스크롤됩니다. */
+.layout > *{min-width:0}
 
 /* ---------- 단계 네비 ---------- */
 .nav{position:sticky;top:64px;background:var(--card);border:1px solid var(--line);

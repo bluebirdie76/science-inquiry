@@ -364,6 +364,7 @@
       '<div class="btnrow" style="margin-top:6px">' +
       '<button class="btn btn-g btn-sm" id="cTest">연결 확인</button>' +
       '<button class="btn btn-p btn-sm" id="cSave">저장</button>' +
+      (Cloud.configured() ? '<button class="btn btn-g btn-sm" id="cInvite">🔗 학생 초대 링크</button>' : '') +
       (Cloud.configured() ? '<button class="btn btn-g btn-sm" id="cOff">연결 끊기</button>' : '') +
       '</div>');
 
@@ -406,6 +407,25 @@
       m.remove();
       toast('공용 서버에 연결했습니다.');
       go('home');
+    };
+
+    const inv = $('#cInvite', m);
+    if (inv) inv.onclick = () => {
+      const url = location.origin + location.pathname + '#c=' + Cloud.packCfg(Cloud.cfg());
+      m.remove();
+      const im = modal('🔗 학생 초대 링크',
+        '<p>학생이 이 주소를 한 번 열면 공용 서버 설정이 끝납니다. ' +
+        '주소·키·학급 코드를 따로 불러 줄 필요가 없습니다.</p>' +
+        '<div class="fhelp" style="color:var(--warn)">이 링크를 받은 사람은 우리 학급 계획서를 ' +
+        '읽고 고칠 수 있습니다. 학급 안에서만 나눠 주세요.</div>' +
+        `<div class="linkbox"><input type="text" id="ivk" readonly value="${esc(url)}">` +
+        '<button class="btn btn-p btn-sm" id="ivkCp">복사</button></div>');
+      const inp = $('#ivk', im);
+      $('#ivkCp', im).onclick = async () => {
+        inp.select();
+        try { await navigator.clipboard.writeText(url); } catch (e) { document.execCommand('copy'); }
+        toast('복사했습니다.');
+      };
     };
 
     const off = $('#cOff', m);
@@ -1139,7 +1159,49 @@
     }
   }
 
-  window.addEventListener('hashchange', () => { openSubmitLink(location.hash); });
+  /* 초대 링크(#c=...) — 설정을 말없이 바꾸지 않고 반드시 확인을 받습니다. */
+  function openInviteLink(hash) {
+    if (!hash.startsWith('#c=')) return false;
+    let c;
+    try {
+      c = Cloud.unpackCfg(hash.slice(3));
+      if (!c.url || !c.key || !c.cls) throw new Error('값이 비어 있습니다');
+    } catch (e) {
+      history.replaceState(null, '', location.pathname);
+      toast('초대 링크를 읽지 못했습니다: ' + e.message);
+      return false;
+    }
+    history.replaceState(null, '', location.pathname);
+
+    const now = Cloud.cfg();
+    const m = modal('☁ 학급에 연결할까요?',
+      `<p>학급 <b>${esc(c.cls)}</b> 의 공용 서버에 연결합니다.<br>` +
+      '연결하면 내가 쓴 계획서가 선생님 화면에 모이고, 선생님 피드백을 받을 수 있습니다.</p>' +
+      (now && now.cls !== c.cls
+        ? `<div class="fhelp" style="color:var(--warn)">지금은 <b>${esc(now.cls)}</b> 에 연결되어 있습니다. ` +
+          '연결을 바꾸면 이 기기의 계획서는 새 학급으로 올라갑니다.</div>'
+        : '') +
+      '<div class="btnrow" style="margin-top:14px">' +
+      '<button class="btn btn-p btn-sm" id="ivYes">연결하기</button>' +
+      '<button class="btn btn-g btn-sm" id="ivNo">그만두기</button></div>');
+
+    $('#ivYes', m).onclick = async () => {
+      Cloud.setCfg(c);
+      m.remove();
+      Store.all().filter(d => !d.sample).forEach(d => Sync.pushSoon(d));
+      await Sync.flush();
+      await Sync.down();
+      toast('학급 ' + c.cls + ' 에 연결했습니다.');
+      go('home');
+    };
+    $('#ivNo', m).onclick = () => { m.remove(); toast('연결하지 않았습니다.'); };
+    return true;
+  }
+
+  window.addEventListener('hashchange', () => {
+    if (openInviteLink(location.hash)) return;
+    openSubmitLink(location.hash);
+  });
 
   /* 상태 표시를 누르면 다시 받아옵니다. */
   $('#syncBadge').onclick = async () => {
@@ -1156,6 +1218,7 @@
 
   (async function boot() {
     Sync.mark(Cloud.configured() ? 'idle' : 'off', Cloud.configured() ? '연결됨' : '');
+    if (openInviteLink(location.hash)) { render(); return; }
     if (await openSubmitLink(location.hash)) return;
     render();
   })();

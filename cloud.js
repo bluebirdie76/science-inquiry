@@ -98,8 +98,23 @@
     };
   }
 
+  /* 설정을 링크에 담기 위한 인코딩. 비밀을 지키려는 것이 아니라
+     주소에 넣을 수 있게 만드는 것뿐입니다. 링크를 받은 사람은 학급에 들어옵니다. */
+  function packCfg(c) {
+    const s = JSON.stringify([c.url, c.key, c.cls]);
+    return btoa(unescape(encodeURIComponent(s)))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function unpackCfg(str) {
+    const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    const a = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    if (!Array.isArray(a) || a.length !== 3) throw new Error('형식이 올바르지 않습니다');
+    return clean({ url: a[0], key: a[1], cls: a[2] });
+  }
+
   const Cloud = {
-    cfg, setCfg, clean,
+    cfg, setCfg, clean, packCfg, unpackCfg,
     configured() { return !!cfg(); },
     className() { const c = cfg(); return c ? c.cls : ''; },
 
